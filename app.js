@@ -171,8 +171,10 @@ const ICONE={x:'m6 6 12 12M18 6 6 18',retour:'M9.5 5 4 10.5 9.5 16M4.5 10.5H15a4
 const bouton=(t,f)=>{const k=document.createElement('button');k.type='button';k.textContent=t;k.onclick=f;return k};
 let objs=[],iObj=0,verso=false,incl={x:0,y:0},tObj=null;
 let sansJ=false;
-function voirObjets(c,i=0){objs=c.objets;iObj=i;montrerObjet();$('objets').showModal()}
-function montrerObjet(){const o=objs[iObj],im=$('o-img'),alt=$('o-alt');verso=false;incl={x:0,y:0};im.src=o.img;alt.hidden=!o.alt;if(o.alt)alt.src=o.alt;$('o-nom').textContent=o.titre;$('o-rang').textContent=`${iObj+1} sur ${objs.length}`;$('o-verso').hidden=!o.dos;$('o-verso').textContent='Retourner';$('o-aide').hidden=!o.alt;pencher();
+let pile=[];
+function ouvrirPli(){const o=objs[iObj];if(!o.dedans)return;pile.push({objs,iObj});objs=o.dedans=='coffret'?sorti.dans.objets:o.dedans;iObj=0;montrerObjet()}
+function voirObjets(c,i=0){pile=[];objs=c.objets;iObj=i;montrerObjet();$('objets').showModal()}
+function montrerObjet(){const o=objs[iObj],im=$('o-img'),alt=$('o-alt');verso=false;incl={x:0,y:0};im.src=o.img;alt.hidden=!o.alt;if(o.alt)alt.src=o.alt;$('o-nom').textContent=o.titre;$('o-rang').textContent=`${iObj+1} sur ${objs.length}`;$('o-verso').hidden=!o.dos;$('o-verso').textContent='Retourner';$('o-aide').hidden=!o.alt;$('o-ouvrir').hidden=true;pencher();
   const k=$('o-carte');k.classList.toggle('petit',/^Le (badge|jeton)(?! dans)/.test(o.titre));k.classList.remove('sort');void k.offsetWidth;k.classList.add('sort')}
 function pencher(){$('o-carte').style.transform=`rotateX(${-incl.y}deg) rotateY(${incl.x}deg)`;$('o-alt').style.opacity=borne((Math.abs(incl.x)-4)/14)}
 function legende(b){const c=estCoffret(b);$('f-titre').textContent=b.titre;$('f-infos').textContent=c?`Coffret de ${b.contenu.length} steelbooks`:[b.annees||b.annee,b.format=='4K'?'4K Ultra HD':b.format,b.edition].filter(Boolean).join(', ');
@@ -243,12 +245,12 @@ const rayon=new THREE.Raycaster();
 function touche(px,py){rayon.setFromCamera(new THREE.Vector2(px/innerWidth*2-1,1-py/innerHeight*2),cam);const h=rayon.intersectObjects([coffret.m,...coffret.contenu.map(b=>b.m)],true)[0];if(!h)return null;return coffret.contenu.find(b=>b.m===h.object)||coffret}
 
 /* ---------- objets sortis d'un coffret ---------- */
-$('o-prec').onclick=()=>{iObj=(iObj-1+objs.length)%objs.length;montrerObjet()};$('o-suiv').onclick=()=>{iObj=(iObj+1)%objs.length;montrerObjet()};$('o-fermer').onclick=()=>$('objets').close();
-$('o-verso').onclick=()=>{const o=objs[iObj];verso=!verso;$('o-img').src=verso?o.dos:o.img;$('o-alt').hidden=verso||!o.alt;const k=$('o-carte');k.classList.remove('tourne');void k.offsetWidth;k.classList.add('tourne')};
+$('o-prec').onclick=()=>{iObj=(iObj-1+objs.length)%objs.length;montrerObjet()};$('o-suiv').onclick=()=>{iObj=(iObj+1)%objs.length;montrerObjet()};$('o-fermer').onclick=()=>{const p=pile.pop();if(!p)return $('objets').close();objs=p.objs;iObj=p.iObj;montrerObjet()};$('o-ouvrir').onclick=ouvrirPli;
+$('o-verso').onclick=()=>{const o=objs[iObj];verso=!verso;$('o-img').src=verso?o.dos:o.img;$('o-ouvrir').hidden=!(verso&&o.dedans);$('o-alt').hidden=verso||!o.alt;const k=$('o-carte');k.classList.remove('tourne');void k.offsetWidth;k.classList.add('tourne')};
 $('o-table').addEventListener('pointerdown',e=>{try{$('o-table').setPointerCapture(e.pointerId)}catch{}tObj={x:e.clientX-incl.x*4,y:e.clientY-incl.y*4}});
 $('o-table').addEventListener('pointermove',e=>{if(!tObj)return;incl={x:borne((e.clientX-tObj.x)/4,-28,28),y:borne((e.clientY-tObj.y)/4,-18,18)};pencher()});
 let depart=null;$('o-table').addEventListener('pointerdown',e=>{depart={x:e.clientX,y:e.clientY}});
-for(const n of['pointerup','pointercancel'])$('o-table').addEventListener(n,e=>{tObj=null;const o=objs[iObj],d=depart;depart=null;if(n=='pointerup'&&d&&verso&&o.dedans&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)voirObjets({objets:o.dedans})});
+for(const n of['pointerup','pointercancel'])$('o-table').addEventListener(n,e=>{tObj=null;const o=objs[iObj],d=depart;depart=null;if(n=='pointerup'&&d&&verso&&o.dedans&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)ouvrirPli()});
 
 /* ---------- gestes ---------- */
 let g0=null;

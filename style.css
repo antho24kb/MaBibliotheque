@@ -64,3 +64,4 @@ dialog[open]{display:flex;flex-direction:column}
 #vues .rond.mot{padding:0 12px;white-space:nowrap}
 @media(max-width:480px){#vues #prec,#vues #suiv{flex:1 1 44px;min-width:44px}#vues #disques,#vues .rond.mot{flex:1 0 auto;padding:0 10px;font-size:14px}}
 #vues .rond[hidden]{display:none}
+.o-barre{flex-wrap:nowrap;gap:6px}.o-barre .rond.mot{padding:0 9px}
