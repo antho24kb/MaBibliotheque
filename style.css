@@ -65,3 +65,8 @@ dialog[open]{display:flex;flex-direction:column}
 @media(max-width:480px){#vues #prec,#vues #suiv{flex:1 1 44px;min-width:44px}#vues #disques,#vues .rond.mot{flex:1 0 auto;padding:0 10px;font-size:14px}}
 #vues .rond[hidden]{display:none}
 .o-barre{flex-wrap:nowrap;gap:6px}.o-barre .rond.mot{padding:0 9px}
+#o-carte[hidden],#o-grille[hidden]{display:none}#o-table{outline:none}
+#o-grille{position:absolute;inset:14px;display:grid;grid-auto-rows:minmax(0,1fr);gap:10px;z-index:2}
+#o-grille button{min-width:0;min-height:0;padding:0;background:none;border:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+#o-grille img{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;filter:drop-shadow(0 8px 12px #000a)}
+.o-barre,.o-tete{position:relative;z-index:3}

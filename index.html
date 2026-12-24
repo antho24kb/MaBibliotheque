@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#1d0709">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Cinzel:wght@700&family=Righteous&family=Sofia+Sans+Extra+Condensed:wght@600;800&family=Sofia+Sans:wght@400;600&family=Syncopate:wght@700&display=swap">
-<link rel="stylesheet" href="style.css?v=ef404624">
+<link rel="stylesheet" href="style.css?v=50ffbc0f">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head>
 <body>
@@ -49,8 +49,8 @@
 
 <dialog id="objets" aria-label="Objets du coffret">
   <div class="o-tete"><h2 id="o-nom"></h2><p id="o-rang"></p><p id="o-aide" hidden>Glisse le doigt pour incliner la carte</p></div>
-  <div id="o-table"><div id="o-carte"><img id="o-img" alt="" draggable="false"><img id="o-alt" alt="" draggable="false" hidden></div></div>
-  <div class="o-barre"><button type="button" class="rond" id="o-prec" aria-label="Objet précédent"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button><button type="button" class="rond mot" id="o-ouvrir" hidden>Ouvrir</button><button type="button" class="rond mot" id="o-verso">Retourner</button><button type="button" class="rond mot" id="o-fermer">Ranger</button><button type="button" class="rond" id="o-suiv" aria-label="Objet suivant"><svg viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
+  <div id="o-table" tabindex="0"><div id="o-grille" hidden></div><div id="o-carte"><img id="o-img" alt="" draggable="false"><img id="o-alt" alt="" draggable="false" hidden></div></div>
+  <div class="o-barre"><button type="button" class="rond" id="o-prec" aria-label="Objet précédent"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button><button type="button" class="rond mot" id="o-fermer">Ranger</button><button type="button" class="rond" id="o-suiv" aria-label="Objet suivant"><svg viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
 </dialog>
 
 <dialog id="recherche" aria-label="Chercher un steelbook">
@@ -58,6 +58,6 @@
   <ul id="liste"></ul>
   <p id="rien" hidden>Aucun steelbook ne correspond. Essaie un mot du titre ou une année.</p>
 </dialog>
-<script type="module" src="app.js?v=ef404624"></script>
+<script type="module" src="app.js?v=50ffbc0f"></script>
 </body>
 </html>
