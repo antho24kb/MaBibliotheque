@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ma bibliothèque steelbook</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mes steelbooks">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1d0709">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Cinzel:wght@700&family=Righteous&family=Sofia+Sans+Extra+Condensed:wght@600;800&family=Sofia+Sans:wght@400;600&family=Syncopate:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+</head>
+<body>
+<header id="tete">
+  <h1>Ma bibliothèque steelbook</h1>
+  <p id="compte">On allume les étagères…</p>
+</header>
+
+<canvas id="scene" tabindex="0" aria-label="Étagères de steelbooks. Flèches pour choisir, Entrée pour sortir un boîtier."></canvas>
+<div id="bulle" aria-live="polite" hidden></div>
+
+<nav id="barre" aria-label="Rangement">
+  <div class="choix" id="tri" role="group" aria-label="Ranger par">
+    <button type="button" data-v="titre">Titre</button><button type="button" data-v="annee">Année</button><button type="button" data-v="couleur">Couleur</button>
+  </div>
+  <button type="button" class="rond" id="chercher" aria-label="Chercher un steelbook"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2"/><path d="m15.2 15.2 5 5"/></svg><span>Chercher</span></button>
+  <button type="button" class="rond" id="hasard" aria-label="Tirer un steelbook au hasard"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><g class="pts"><circle cx="8.6" cy="8.6" r="1.5"/><circle cx="15.4" cy="8.6" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="8.6" cy="15.4" r="1.5"/><circle cx="15.4" cy="15.4" r="1.5"/></g></svg><span>Au hasard</span></button>
+</nav>
+
+<section id="fiche" aria-label="Steelbook sorti de l'étagère" hidden>
+  <div id="cartel"><h2 id="f-titre"></h2><p id="f-infos"></p></div>
+  <button type="button" class="rond" id="fermer" aria-label="Ranger le steelbook"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <div id="vues">
+    <button type="button" class="rond" id="prec" aria-label="Steelbook précédent"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button>
+    <div class="choix" id="cotes" role="group" aria-label="Côté affiché">
+      <button type="button" data-v="four" id="v-four" hidden>Fourreau</button><button type="button" data-v="face">Face</button><button type="button" data-v="dos">Dos</button><button type="button" data-v="int">Intérieur</button><button type="button" data-v="ext">Extérieur</button>
+    </div>
+    <div class="choix" id="contenu" role="group" aria-label="Steelbooks du coffret" hidden></div>
+    <button type="button" class="rond" id="disques" hidden>Retirer les disques</button>
+    <button type="button" class="rond mot" id="b-jcard" hidden>Retirer la J-card</button><button type="button" class="rond mot" id="b-objets" hidden>Objets</button>
+    <button type="button" class="rond" id="suiv" aria-label="Steelbook suivant"><svg viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></svg></button>
+  </div>
+</section>
+
+<dialog id="objets" aria-label="Objets du coffret">
+  <div class="o-tete"><h2 id="o-nom"></h2><p id="o-rang"></p><p id="o-aide" hidden>Glisse le doigt pour incliner la carte</p></div>
+  <div id="o-table"><div id="o-carte"><img id="o-img" alt="" draggable="false"><img id="o-alt" alt="" draggable="false" hidden></div></div>
+  <div class="o-barre"><button type="button" class="rond" id="o-prec" aria-label="Objet précédent"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button><button type="button" class="rond mot" id="o-verso">Retourner</button><button type="button" class="rond mot" id="o-fermer">Ranger</button><button type="button" class="rond" id="o-suiv" aria-label="Objet suivant"><svg viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
+</dialog>
+
+<dialog id="recherche" aria-label="Chercher un steelbook">
+  <div class="ligne"><input id="q" type="search" placeholder="Titre ou année" autocomplete="off" aria-label="Titre ou année"><button type="button" class="rond" id="q-fermer" aria-label="Fermer la recherche"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <ul id="liste"></ul>
+  <p id="rien" hidden>Aucun steelbook ne correspond. Essaie un mot du titre ou une année.</p>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

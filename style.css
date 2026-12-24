@@ -1,0 +1,65 @@
+:root{color-scheme:dark;--laque:#1d070b;--velours:#5e1420;--ivoire:#fbeedd;--doux:#d9b8a8;--encre:#2a0a0f;
+  --h:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--g:max(16px,env(safe-area-inset-left,0px));--d:max(16px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--laque);color:var(--ivoire);font:16px/1.4 "Sofia Sans",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+h1,h2{margin:0;font-family:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1;letter-spacing:.002em;text-wrap:balance}
+p{margin:0}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0;opacity:0;transition:opacity .5s}
+#scene.pret{opacity:1}
+#tete{position:fixed;z-index:2;left:0;right:0;top:0;padding:calc(12px + var(--h)) var(--d) 0 var(--g);display:flex;align-items:baseline;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;pointer-events:none;transition:opacity .3s}
+h1{font-size:clamp(30px,4.4vw,44px)}
+#compte{color:var(--doux);font-size:15px}
+#barre{position:fixed;z-index:2;left:0;right:0;bottom:0;padding:0 var(--d) calc(14px + var(--b)) var(--g);display:flex;justify-content:center;gap:8px;transition:opacity .3s}
+.sorti #tete,.sorti #barre{opacity:0;pointer-events:none;visibility:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+.choix{display:flex;background:#3a0d15;border-radius:12px;padding:3px}
+.choix button{min-height:44px;padding:0 13px;border-radius:9px;font-weight:600;color:var(--doux);white-space:nowrap}
+.choix button[aria-pressed=true]{background:var(--ivoire);color:var(--encre)}
+.rond{flex:none;min-width:50px;height:50px;border-radius:12px;background:#3a0d15;display:grid;grid-auto-flow:column;place-items:center;gap:8px}
+.rond span{display:none;font-weight:600}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pts{fill:currentColor;stroke:none}
+:focus-visible{outline:3px solid #ff9c7a;outline-offset:2px}
+#bulle{position:fixed;z-index:3;left:0;top:0;pointer-events:none;background:var(--ivoire);color:var(--encre);border-radius:10px;padding:7px 12px 8px;font:800 22px/1 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif;white-space:nowrap;box-shadow:0 8px 24px #0009}
+#bulle small{font:400 14px/1 "Sofia Sans",sans-serif;margin-left:7px;opacity:.75}
+#cartel{position:fixed;z-index:4;left:0;right:0;top:0;padding:calc(18px + var(--h)) 76px 0;text-align:center;pointer-events:none}
+h2{font-size:clamp(34px,5vw,52px)}
+#f-infos{margin-top:6px;color:var(--doux)}
+#fermer{position:fixed;z-index:5;right:var(--d);top:calc(14px + var(--h))}
+#vues{position:fixed;z-index:5;left:0;right:0;bottom:0;padding:0 var(--d) calc(14px + var(--b)) var(--g);display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#cartel,#vues,#fermer{animation:paraitre .35s .25s both}
+@keyframes paraitre{from{opacity:0}}
+dialog{border:0;padding:0;margin:0;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--laque);color:inherit;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+.ligne{display:flex;gap:8px;padding:calc(12px + var(--h)) var(--d) 10px var(--g);width:min(100%,680px);margin:auto;flex:none}
+#q{flex:1;height:50px;border:0;border-radius:12px;background:#3a0d15;padding:0 16px;font-size:17px;-webkit-user-select:text;user-select:text;appearance:none}
+#q::placeholder{color:var(--doux);opacity:1}
+#liste{list-style:none;margin:0 auto;padding:0 var(--d) calc(20px + var(--b)) var(--g);width:min(100%,680px);overflow-y:auto;flex:1}
+#liste button{display:grid;grid-template-columns:8px 1fr auto;gap:14px;align-items:center;width:100%;min-height:52px;text-align:left;border-bottom:1px solid #451019}
+#liste i{height:36px;border-radius:2px}
+#liste b{font:600 23px/1.05 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif}
+#liste span{color:var(--doux);font-variant-numeric:tabular-nums}
+#rien{padding:24px var(--d) 24px var(--g);width:min(100%,680px);margin:0 auto;flex:1}
+#contenu{max-width:min(100%,900px);flex-wrap:wrap;justify-content:center}#contenu button{flex:none}
+@media(max-width:480px){#vues #contenu button{flex:1 0 auto;padding:0 12px}#vues{display:flex}#vues .choix{flex:1 0 100%;order:-1;grid-row:1}#vues .choix button{flex:1 1 auto;padding:0 5px}#vues .rond{flex:1 1 50px;height:46px}#barre .choix{flex:1}#barre .choix button{flex:1;padding:0 6px}}
+@media(min-width:760px){.rond span{display:inline}#barre .rond{padding:0 16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#q::-webkit-search-cancel-button{display:none}
+
+#disques{padding:0 16px;font-weight:600;white-space:nowrap}#vues #disques{flex-grow:4;padding:0 8px}
+@media(min-width:481px){#vues #disques{order:3;flex:none;padding:0 18px}}
+
+.o-tete{flex:none;text-align:center;padding:calc(18px + var(--h)) var(--d) 0 var(--g);color:var(--doux)}.o-tete h2{color:var(--ivoire);font-size:clamp(28px,4vw,42px)}
+#o-table{flex:1;min-height:0;display:grid;place-items:center;perspective:1100px;touch-action:none;padding:18px}
+#o-carte{display:grid;max-width:100%;max-height:100%;height:100%;width:100%;place-items:center;transition:transform .08s linear}
+#o-carte img{grid-area:1/1;max-width:100%;max-height:min(100%,66vh);object-fit:contain;filter:drop-shadow(0 18px 28px #000b);min-height:0}
+#o-alt{opacity:0;filter:none!important;position:relative;z-index:1}
+#o-carte.sort img{animation:sort .45s cubic-bezier(.2,.8,.2,1)}#o-carte.tourne img{animation:tourne .4s ease-out}
+@keyframes sort{from{translate:0 40vh;scale:.6}}@keyframes tourne{from{scale:.05 1}}
+.o-barre{flex:none;display:flex;justify-content:center;gap:8px;padding:0 var(--d) calc(14px + var(--b)) var(--g);flex-wrap:wrap}.rond.mot{padding:0 16px;font-weight:600}
+#vues .rond.mot{padding:0 12px;white-space:nowrap}
+@media(max-width:480px){#vues #prec,#vues #suiv{flex:1 1 44px;min-width:44px}#vues #disques,#vues .rond.mot{flex:1 0 auto;padding:0 10px;font-size:14px}}
+#vues .rond[hidden]{display:none}
