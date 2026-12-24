@@ -171,13 +171,13 @@ const ICONE={x:'m6 6 12 12M18 6 6 18',retour:'M9.5 5 4 10.5 9.5 16M4.5 10.5H15a4
 const bouton=(t,f)=>{const k=document.createElement('button');k.type='button';k.textContent=t;k.onclick=f;return k};
 let objs=[],iObj=0,verso=false,incl={x:0,y:0},tObj=null;
 let sansJ=false;
-function voirObjets(c){objs=c.objets;iObj=0;montrerObjet();$('objets').showModal()}
+function voirObjets(c,i=0){objs=c.objets;iObj=i;montrerObjet();$('objets').showModal()}
 function montrerObjet(){const o=objs[iObj],im=$('o-img'),alt=$('o-alt');verso=false;incl={x:0,y:0};im.src=o.img;alt.hidden=!o.alt;if(o.alt)alt.src=o.alt;$('o-nom').textContent=o.titre;$('o-rang').textContent=`${iObj+1} sur ${objs.length}`;$('o-verso').hidden=!o.dos;$('o-verso').textContent='Retourner';$('o-aide').hidden=!o.alt;pencher();
   const k=$('o-carte');k.classList.toggle('petit',/^Le (badge|jeton)(?! dans)/.test(o.titre));k.classList.remove('sort');void k.offsetWidth;k.classList.add('sort')}
 function pencher(){$('o-carte').style.transform=`rotateX(${-incl.y}deg) rotateY(${incl.x}deg)`;$('o-alt').style.opacity=borne((Math.abs(incl.x)-4)/14)}
 function legende(b){const c=estCoffret(b);$('f-titre').textContent=b.titre;$('f-infos').textContent=c?`Coffret de ${b.contenu.length} steelbooks`:[b.annees||b.annee,b.format=='4K'?'4K Ultra HD':b.format,b.edition].filter(Boolean).join(', ');
   if(c)$('disques').hidden=true;$('b-objets').hidden=c||!b.objets;if(!c&&b.objets)$('b-objets').textContent=`Objets (${b.objets.length})`;sansJ=false;$('b-jcard').hidden=c||!b.sansJcard;$('b-jcard').textContent='Retirer la J-card';$('cotes').hidden=c;$('v-four').hidden=c||!aFourreau(b);$('contenu').hidden=!c;$('fermer').setAttribute('aria-label',b.dans?'Remettre dans le coffret':"Ranger sur l'étagère");$('fermer').querySelector('path').setAttribute('d',b.dans?ICONE.retour:ICONE.x);
-  if(c)$('contenu').replaceChildren(...(b.objets?[bouton(`Objets (${b.objets.length})`,()=>voirObjets(b))]:[]),...b.contenu.map(k=>{const t=document.createElement('button');t.type='button';t.textContent=k.court||k.titre;t.onclick=()=>choisir(k);return t}))}
+  if(c)$('contenu').replaceChildren(...(b.objets?[bouton(`Objets (${b.objets.length})`,()=>voirObjets(b))]:[]),bouton('Retourner la boîte',retourner),...b.contenu.map(k=>{const t=document.createElement('button');t.type='button';t.textContent=k.court||k.titre;t.onclick=()=>choisir(k);return t}))}
 async function vetir(b){const[e,i,...q]=await Promise.all([texGrand(b,'ext'),texGrand(b,'int'),...(b.disques||[]).map(texDisque)]);jD++;heros.garnir(b,q);majDisques();ANGLE.four=REPOS;if(aFourreau(b)){const[f,t,d]=await Promise.all([texFourreau(b,5.5),texTranche(b),b.fourreauDos?photo(b.fourreauDos):null]);heros.mT.map?.dispose();heros.mT.map=t;heros.mD.map?.dispose();heros.mD.map=d;heros.mD.color.set(d?'#fff':teinte(b)).multiplyScalar(d?1:.45);heros.mT.needsUpdate=heros.mD.needsUpdate=true;heros.mF.map?.dispose();heros.mF.map=f;heros.mF.needsUpdate=true;heros.mB.color.set(teinte(b)).multiplyScalar(.45);heros.glisser(0)}else heros.glisser(1);jF++;heros.mE.map?.dispose();heros.mI.map?.dispose();heros.mE.map=heros.mS.map=e;heros.mI.map=i;heros.mS.needsUpdate=heros.mE.needsUpdate=heros.mI.needsUpdate=true;rendu.initTexture(e);rendu.initTexture(i)}
 const POSE=()=>{const b=sorti,e=b.e;return{x:e.x,y:e.y+HAUT/2*(e.s||1),z:e.z+b.pop*(b.p.face?16:30),ry:e.ry,rx:e.rx,s:e.s||1}};
 
@@ -213,6 +213,8 @@ async function batirCoffret(c){const T=epais(c),LC=long(c),HC=haute(c),q=1.6,tx=
   A(LC,q,T-2*q,0,HC-q/2,0,[bord,bord,bord,noir,bord,bord]);A(LC,q,T-2*q,0,q/2,0,[bord,bord,noir,bord,bord,bord]);for(const[n,y,rx]of[['haut',HC+.06,-Math.PI/2],['bas',-.06,Math.PI/2]])if(c[n]){const k=new THREE.Mesh(new THREE.PlaneGeometry(LC,T),std({map:await photo(c[n]),roughness:.5}));k.rotation.x=rx;k.position.y=y;g.add(k)}
   // couvercle : ferme le côté ouvert tant que les boîtiers sont rangés
   if(c.couvercle){const k=new THREE.Mesh(new THREE.PlaneGeometry(T,HC),std({map:await photo(c.couvercle),roughness:.5}));k.rotation.y=Math.PI/2;k.position.set(LC/2+.05,HC/2,0);g.add(k);g.userData.couvercle=k}
+  // l'intérieur, visible une fois la boîte ouverte
+  if(c.interieur){const k=new THREE.Mesh(new THREE.PlaneGeometry(T-2*q,HC-2*q),std({map:await photo(c.interieur),roughness:.8}));k.rotation.y=Math.PI/2;k.position.set(LC/2-q,HC/2,0);g.add(k);g.userData.interieur=k;k.visible=false}
   c.contenu.forEach(k=>{k.dans=c;k.pop=0;k.p={face:true}});return g}
 let coffret=null,cYaw=0,decalY=0,jC=0;
 const C_REPOS=.62;
@@ -222,20 +224,21 @@ function planEtal(c){const w=innerWidth,h=innerHeight,ht=$('cartel').offsetHeigh
   const pos=c.contenu.map((_,i)=>{const L0=Math.floor(i/q),nb=Math.min(q,n-L0*q),x0=debout?0:W/2-q*cw/2;return{x:e*(x0+((i%q)-(nb-1)/2)*cw),y:e*(debout?cy+H/2-HC-22-(L0+1)*ch+8:cy+l*ch/2-(L0+1)*ch+7),z,ry:.16,rx:0,s:e}});return{box:{x:box.x*e,y:box.y*e,z,ry:C_REPOS,rx:0,s:e},pos,chute:h*k*e*1.15}}
 // place d'un steelbook rangé dans le coffret, glissé de d mm vers l'extérieur
 const dedans=(c,i,d)=>{const b=c.e,q=b.s||1,x=(1+d)*q,z=(i-(c.contenu.length-1)/2)*(c.pas||14.4)*q,co=Math.cos(b.ry),si=Math.sin(b.ry);return{x:b.x+x*co+z*si,y:b.y+3*q,z:b.z-x*si+z*co,ry:b.ry+Math.PI,rx:0,s:q}};
-const poserUn=b=>{const e=b.e;b.m.position.set(e.x,e.y+decalY,e.z);b.m.rotation.set(e.rx,e.ry,0);b.m.scale.setScalar(e.s||1)};
+const poserUn=b=>{const e=b.e;b.m.position.set(e.x,e.y+decalY,e.z);b.m.rotation.set(e.rx,e.ry,0);if(b===coffret&&e.rx){const h=haute(b)/2*(e.s||1);b.m.position.y+=h*(1-Math.cos(e.rx));b.m.position.z-=h*Math.sin(e.rx)}b.m.scale.setScalar(e.s||1)};
 function poserEtal(){if(!coffret)return;poserUn(coffret);coffret.contenu.forEach(poserUn);aDessiner=true}
 const etalY=t=>{decalY=-coffret.pl.chute*t;poserEtal()};
 function installerEtal(){const c=coffret;c.pl=planEtal(c);c.e={...c.pl.box,ry:cYaw};c.contenu.forEach((b,i)=>b.e={...c.pl.pos[i]});if(decalY)decalY=-c.pl.chute;poserEtal()}
-async function deballer(c){coffret=c;if(c.m.userData.couvercle)c.m.userData.couvercle.visible=false;decalY=0;for(const b of c.contenu)if(!b.m){b.m=await batirBoitier(b);b.m.visible=false;scene.add(b.m);await habiller(b)}
+async function deballer(c){coffret=c;if(c.m.userData.couvercle)c.m.userData.couvercle.visible=false;if(c.m.userData.interieur)c.m.userData.interieur.visible=true;decalY=0;for(const b of c.contenu)if(!b.m){b.m=await batirBoitier(b);b.m.visible=false;scene.add(b.m);await habiller(b)}
   const a={...c.e},p=c.pl=planEtal(c),B=p.box;
   await animer(950,t=>{const kz=sortie(borne(t/.75)),k=doux(borne((t-.18)/.82));c.e={x:a.x+(B.x-a.x)*k,y:a.y+(B.y-a.y)*k,z:a.z+(B.z-a.z)*kz,ry:a.ry+(B.ry-a.ry)*k,rx:0,s:(a.s||1)+((B.s||1)-(a.s||1))*k};poserUn(c);nuit(t)},{courbe:t=>t});cYaw=B.ry;
   await Promise.all(c.contenu.map((b,i)=>{b.e=dedans(c,i,0);poserUn(b);b.m.visible=true;return glisser(c,b,i,p.pos[i],1,i*130)}));poserEtal()}
 function glisser(c,b,i,q,sens,retard){return animer(1000,u=>{const t=sens>0?u:1-u,d=dedans(c,i,150*doux(borne(t/.42))),k=doux(borne((t-.3)/.7)),tour=q.ry+2*Math.PI;for(const v of['x','y','z'])b.e[v]=d[v]+(q[v]-d[v])*k;b.e.ry=d.ry+(tour-d.ry)*k;b.e.z+=Math.sin(Math.PI*k)*60;poserUn(b);if(u==1&&sens>0)b.e.ry=q.ry},{retard,courbe:t=>t})}
-async function remballer(c){const p=c.pl,n=c.contenu.length,y0=Math.atan2(Math.sin(cYaw),Math.cos(cYaw));jC++;await animer(260,t=>{c.e.ry=y0+(C_REPOS-y0)*t;poserUn(c)});
+async function remballer(c){const p=c.pl,n=c.contenu.length,y0=Math.atan2(Math.sin(cYaw),Math.cos(cYaw));jC++;const x0=c.e.rx||0;await animer(260,t=>{c.e.rx=x0*(1-t);c.e.ry=y0+(C_REPOS-y0)*t;poserUn(c)});
   await Promise.all(c.contenu.map((b,i)=>glisser(c,b,i,p.pos[i],-1,(n-1-i)*90)));c.contenu.forEach(b=>b.m.visible=false);
-  const a={...c.e},B=etatPlace(c.p,c);await animer(720,t=>{const k=doux(borne(t/.8)),kz=doux(borne((t-.12)/.88));c.e={x:a.x+(B.x-a.x)*k,y:a.y+(B.y-a.y)*k,z:a.z+(B.z-a.z)*kz,ry:a.ry+(B.ry-a.ry)*k,rx:0,s:(a.s||1)+((B.s||1)-(a.s||1))*k};poserUn(c);nuit(1-t)},{courbe:t=>t});c.e=B;c.m.scale.setScalar(1);poser(c);if(c.m.userData.couvercle)c.m.userData.couvercle.visible=true;coffret=null}
+  const a={...c.e},B=etatPlace(c.p,c);await animer(720,t=>{const k=doux(borne(t/.8)),kz=doux(borne((t-.12)/.88));c.e={x:a.x+(B.x-a.x)*k,y:a.y+(B.y-a.y)*k,z:a.z+(B.z-a.z)*kz,ry:a.ry+(B.ry-a.ry)*k,rx:0,s:(a.s||1)+((B.s||1)-(a.s||1))*k};poserUn(c);nuit(1-t)},{courbe:t=>t});c.e=B;c.m.scale.setScalar(1);poser(c);if(c.m.userData.couvercle)c.m.userData.couvercle.visible=true;if(c.m.userData.interieur)c.m.userData.interieur.visible=false;coffret=null}
 async function choisir(b){if(occupe||sorti!==b.dans)return;occupe=true;sorti=b;cote=premier(b);legende(b);marquer();await vetir(b);await envol(b,t=>etalY(doux(t)));occupe=false;placerHeros()}
-function tournerCoffret(y1){const j=++jC,y0=cYaw;animer(620,t=>{if(j!=jC)return;cYaw=y0+(y1-y0)*t;coffret.e.ry=cYaw;poserEtal()})}
+function retourner(){if(occupe||!coffret)return;const n=Math.round(cYaw/Math.PI)+1;tournerCoffret(n*Math.PI+(n%2?-C_REPOS:C_REPOS))}
+function tournerCoffret(y1){const j=++jC,y0=cYaw,x0=coffret.e.rx||0;animer(620,t=>{if(j!=jC)return;cYaw=y0+(y1-y0)*t;coffret.e.ry=cYaw;coffret.e.rx=x0*(1-t);poserEtal()})}
 const rayon=new THREE.Raycaster();
 function touche(px,py){rayon.setFromCamera(new THREE.Vector2(px/innerWidth*2-1,1-py/innerHeight*2),cam);const h=rayon.intersectObjects([coffret.m,...coffret.contenu.map(b=>b.m)],true)[0];if(!h)return null;return coffret.contenu.find(b=>b.m===h.object)||coffret}
 
@@ -244,16 +247,17 @@ $('o-prec').onclick=()=>{iObj=(iObj-1+objs.length)%objs.length;montrerObjet()};$
 $('o-verso').onclick=()=>{const o=objs[iObj];verso=!verso;$('o-img').src=verso?o.dos:o.img;$('o-alt').hidden=verso||!o.alt;const k=$('o-carte');k.classList.remove('tourne');void k.offsetWidth;k.classList.add('tourne')};
 $('o-table').addEventListener('pointerdown',e=>{try{$('o-table').setPointerCapture(e.pointerId)}catch{}tObj={x:e.clientX-incl.x*4,y:e.clientY-incl.y*4}});
 $('o-table').addEventListener('pointermove',e=>{if(!tObj)return;incl={x:borne((e.clientX-tObj.x)/4,-28,28),y:borne((e.clientY-tObj.y)/4,-18,18)};pencher()});
-for(const n of['pointerup','pointercancel'])$('o-table').addEventListener(n,()=>{tObj=null});
+let depart=null;$('o-table').addEventListener('pointerdown',e=>{depart={x:e.clientX,y:e.clientY}});
+for(const n of['pointerup','pointercancel'])$('o-table').addEventListener(n,e=>{tObj=null;const o=objs[iObj],d=depart;depart=null;if(n=='pointerup'&&d&&verso&&o.dedans&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)voirObjets({objets:o.dedans})});
 
 /* ---------- gestes ---------- */
 let g0=null;
 toile.addEventListener('pointerdown',e=>{if(occupe)return;try{toile.setPointerCapture(e.pointerId)}catch{}g0={x:e.clientX,y:e.clientY,lx:e.clientX,t:performance.now(),yaw,tang,b:false};if(!sorti)viser(plusProche(e.clientX,e.clientY));else if(estCoffret(sorti)){jC++;vit=0;g0.cible=touche(e.clientX,e.clientY);g0.yaw=cYaw}else{jV++;vit=0}});
-toile.addEventListener('pointermove',e=>{if(sorti){if(!g0||occupe)return;const dx=e.clientX-g0.x,dy=e.clientY-g0.y;if(Math.hypot(dx,dy)>6)g0.b=true;if(!g0.b)return;const k=Math.PI/Math.min(innerWidth*.72,520);if(estCoffret(sorti)){vit=(e.clientX-g0.lx)*k;g0.lx=e.clientX;cYaw=coffret.e.ry=g0.yaw+dx*k;poserEtal();return}yaw=g0.yaw+dx*k;tang=borne(g0.tang+dy*k*.5,-.6,.6);vit=(e.clientX-g0.lx)*k;g0.lx=e.clientX;placerHeros();return}
+toile.addEventListener('pointermove',e=>{if(sorti){if(!g0||occupe)return;const dx=e.clientX-g0.x,dy=e.clientY-g0.y;if(Math.hypot(dx,dy)>6)g0.b=true;if(!g0.b)return;const k=Math.PI/Math.min(innerWidth*.72,520);if(estCoffret(sorti)){vit=(e.clientX-g0.lx)*k;g0.lx=e.clientX;cYaw=coffret.e.ry=g0.yaw+dx*k;coffret.e.rx=borne(dy*k*.6,-.9,.9);poserEtal();return}yaw=g0.yaw+dx*k;tang=borne(g0.tang+dy*k*.5,-.6,.6);vit=(e.clientX-g0.lx)*k;g0.lx=e.clientX;placerHeros();return}
   if(occupe)return;if(g0||e.pointerType=='mouse')viser(plusProche(e.clientX,e.clientY))});
 const lacher=e=>{const g=g0;g0=null;if(!g||occupe)return;if(!sorti){const b=ordre[vise];if(e.type=='pointerup'&&b)sortir(b);else viser(-1);return}
   if(estCoffret(sorti)){if(g.b){const n=Math.round((cYaw+vit*7)/Math.PI);tournerCoffret(n*Math.PI+(n%2?-C_REPOS:C_REPOS))}else if(!g.cible)rentrer();else if(g.cible===coffret){const n=Math.round(cYaw/Math.PI)+1;tournerCoffret(n*Math.PI+(n%2?-C_REPOS:C_REPOS))}else choisir(g.cible);return}
-  if(!g.b){const dehors=Math.abs(e.clientX-innerWidth/2)>innerWidth*.47;if(dehors)rentrer();else montrer(cote=='four'?'face':heros.ouvert>.5?'face':'int');return}
+  if(!g.b){const dehors=Math.abs(e.clientX-innerWidth/2)>innerWidth*.47;if(dehors)rentrer();else if(sorti.touches&&cote=='int')voirObjets(sorti,sorti.touches[e.clientX<innerWidth/2?0:1]);else montrer(cote=='four'?'face':heros.ouvert>.5?'face':'int');return}
   // on repose le boîtier sur le côté le plus proche du geste
   const f=cote=='four',n=f&&!sorti.fourreauDos?2*Math.round((yaw+vit*3)/(2*Math.PI)):Math.round((yaw+vit*7)/Math.PI),envers=Math.abs(n)%2==1,o=heros.ouvert>.5,y1=n*Math.PI+(o?0:envers?-REPOS:REPOS);if(f)ANGLE.four=envers?Math.PI-REPOS:REPOS;cote=f?'four':o?(envers?'ext':'int'):(envers?'dos':'face');marquer();const j=++jV,y0=yaw,t0=tang;animer(520,t=>{if(j!=jV)return;yaw=y0+(y1-y0)*t;tang=t0*(1-t);placerHeros()},{courbe:sortie})};
 toile.addEventListener('pointerup',lacher);toile.addEventListener('pointercancel',lacher);toile.addEventListener('pointerleave',()=>{if(!g0&&!sorti)viser(-1)});
