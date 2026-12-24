@@ -172,7 +172,7 @@ const bouton=(t,f)=>{const k=document.createElement('button');k.type='button';k.
 let objs=[],iObj=0,verso=false,incl={x:0,y:0},tObj=null;
 let sansJ=false;
 let pile=[];
-function ouvrirPli(){const o=objs[iObj];if(!o.dedans)return;pile.push({objs,iObj});objs=o.dedans=='coffret'?sorti.dans.objets:o.dedans;iObj=0;montrerObjet()}
+function ouvrirPli(){const o=objs[iObj];if(!o.dedans)return;pile.push({objs,iObj});objs=o.dedans=='coffret'?sorti.dans.objets:o.dedans=='reste'?objs.filter(x=>x!==o&&!x.titre.startsWith('Certificat')):o.dedans;iObj=0;montrerObjet()}
 function voirObjets(c,i=0){pile=[];objs=c.objets;iObj=i;montrerObjet();$('objets').showModal()}
 function montrerObjet(){const o=objs[iObj],im=$('o-img'),alt=$('o-alt');verso=false;incl={x:0,y:0};im.src=o.img;alt.hidden=!o.alt;if(o.alt)alt.src=o.alt;$('o-nom').textContent=o.titre;$('o-rang').textContent=`${iObj+1} sur ${objs.length}`;$('o-verso').hidden=!o.dos;$('o-verso').textContent='Retourner';$('o-aide').hidden=!o.alt;$('o-ouvrir').hidden=true;pencher();
   const k=$('o-carte');k.classList.toggle('petit',/^Le (badge|jeton)(?! dans)/.test(o.titre));k.classList.remove('sort');void k.offsetWidth;k.classList.add('sort')}
