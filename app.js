@@ -280,7 +280,7 @@ function boucle(){const n=performance.now();if(anims.size){aDessiner=true;for(co
   if(aDessiner){aDessiner=false;rendu.render(scene,cam)}requestAnimationFrame(boucle)}
 
 async function demarrer(){
-  livres=(await Promise.all(['collection.json','harry.json'].map(async u=>(await fetch(u)).json()))).flat();
+  livres=(await Promise.all(['collection.json?v=ef404624','harry.json?v=ef404624'].map(async u=>(await fetch(u)).json()))).flat();
   await Promise.race([Promise.allSettled(FONT_LOADS.map(f=>document.fonts.load(f,'Éa4'))),new Promise(r=>setTimeout(r,3500))]);
   const tous=livres.flatMap(b=>b.contenu||[b]),n=tous.length,nc=livres.filter(estCoffret).length,demo=tous.filter(b=>b.demo).length;$('compte').textContent=`${n} steelbooks`+(nc?`, ${nc} coffret${nc>1?'s':''}`:'')+(demo==n?' (visuels inventés)':demo?`, dont ${demo} inventés`:'');
   for(const b of livres){b.pop=0;b.m=estCoffret(b)?await batirCoffret(b):await batirBoitier(b);scene.add(b.m)}
