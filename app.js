@@ -173,7 +173,7 @@ let objs=[],iObj=0,verso=false,incl={x:0,y:0},tObj=null;
 let sansJ=false;
 function voirObjets(c){objs=c.objets;iObj=0;montrerObjet();$('objets').showModal()}
 function montrerObjet(){const o=objs[iObj],im=$('o-img'),alt=$('o-alt');verso=false;incl={x:0,y:0};im.src=o.img;alt.hidden=!o.alt;if(o.alt)alt.src=o.alt;$('o-nom').textContent=o.titre;$('o-rang').textContent=`${iObj+1} sur ${objs.length}`;$('o-verso').hidden=!o.dos;$('o-verso').textContent='Retourner';$('o-aide').hidden=!o.alt;pencher();
-  const k=$('o-carte');k.classList.remove('sort');void k.offsetWidth;k.classList.add('sort')}
+  const k=$('o-carte');k.classList.toggle('petit',/^Le (badge|jeton)(?! dans)/.test(o.titre));k.classList.remove('sort');void k.offsetWidth;k.classList.add('sort')}
 function pencher(){$('o-carte').style.transform=`rotateX(${-incl.y}deg) rotateY(${incl.x}deg)`;$('o-alt').style.opacity=borne((Math.abs(incl.x)-4)/14)}
 function legende(b){const c=estCoffret(b);$('f-titre').textContent=b.titre;$('f-infos').textContent=c?`Coffret de ${b.contenu.length} steelbooks`:[b.annees||b.annee,b.format=='4K'?'4K Ultra HD':b.format,b.edition].filter(Boolean).join(', ');
   if(c)$('disques').hidden=true;$('b-objets').hidden=c||!b.objets;if(!c&&b.objets)$('b-objets').textContent=`Objets (${b.objets.length})`;sansJ=false;$('b-jcard').hidden=c||!b.sansJcard;$('b-jcard').textContent='Retirer la J-card';$('cotes').hidden=c;$('v-four').hidden=c||!aFourreau(b);$('contenu').hidden=!c;$('fermer').setAttribute('aria-label',b.dans?'Remettre dans le coffret':"Ranger sur l'étagère");$('fermer').querySelector('path').setAttribute('d',b.dans?ICONE.retour:ICONE.x);
